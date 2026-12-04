@@ -315,6 +315,8 @@ footer{max-width:1220px;margin:0 auto;padding:24px 24px 0;font-size:11.5px;color
   #lt-icon{width:11vh;height:11vh;margin-bottom:3vh;}
   #lt-icon svg{width:100%;height:100%;}
   #lt-icon.lt-icon-img{width:auto;height:55vh;max-width:40vw;margin-bottom:1vh;}
+  #lt-icon.lt-icon-img.lt-icon-doc{height:84vh;max-width:90vw;margin:0;}
+  #lt-icon.lt-icon-doc img{background:#fff;box-shadow:0 1vh 4vh rgba(0,0,0,0.55);}
   #lt-title-en{font-size:5.5vh;font-weight:900;line-height:1.15;}
   #lt-title-si{font-size:4.2vh;font-weight:800;line-height:1.2;margin-top:1vh;}
   #lt-sub-en{font-size:2.2vh;font-weight:600;color:var(--text-mid);margin-top:2.5vh;max-width:55vw;line-height:1.5;}
@@ -623,9 +625,11 @@ const BREAK_INFO={
   lunch:{icon:"clock",en:"Lunch Time",subEn:"Enjoy your meal. See you back on the floor soon."},
   snack:{icon:"clock",en:"Evening Snack Time",subEn:"Take a short break. OT shift resumes shortly."},
 };
+/* ISO Quality Policy (Doc TVS/QMS/P/01), signed by the CEO 21-10-2024 - scanned pages, English then Sinhala, shown large */
+const QUALITY_POLICY_SLIDES=[{doc:"../media/quality-policy-en.jpg"},{doc:"../media/quality-policy-si.jpg"}];
 function buildSlidesForBreak(type){
   const welcome=BREAK_INFO[type]||BREAK_INFO.tea;
-  return [welcome,{video:SAFETY_VIDEO_SRC},...BASE_SAFETY_SLIDES,...PPE_IMAGE_SLIDES];
+  return [welcome,{video:SAFETY_VIDEO_SRC},...BASE_SAFETY_SLIDES,...PPE_IMAGE_SLIDES,...QUALITY_POLICY_SLIDES];
 }
 let ltActive=false,ltIdx=0,ltAdvanceTimer=null,ltSlides=[],ltManualDismiss=false,ltDismissTimer=null,ltCurrentType=null,currentBreakType=null;
 
@@ -648,6 +652,7 @@ function ltShowSlide(i){
   slideEl.classList.remove("show");
   setTimeout(()=>{
     const iconEl=document.getElementById("lt-icon");
+    iconEl.classList.toggle("lt-icon-doc",!!s.doc);
     if(s.video){
       iconEl.classList.add("lt-icon-img");
       document.getElementById("lunchTakeover").classList.add("lt-video");
@@ -661,15 +666,15 @@ function ltShowSlide(i){
       if(playPromise&&playPromise.catch){playPromise.catch(()=>{v.muted=true;v.play().catch(()=>{});});}
       v.onended=()=>{if(ltActive){ltIdx=(ltIdx+1)%ltSlides.length;ltShowSlide(ltIdx);}};
       ltScheduleAdvance(75000); // fallback if the video can't play for some reason
-    } else if(s.img){
+    } else if(s.img||s.doc){
       document.getElementById("lunchTakeover").classList.remove("lt-video");
       iconEl.classList.add("lt-icon-img");
-      iconEl.innerHTML=`<img src="${s.img}" style="width:100%;height:100%;object-fit:contain;border-radius:1vh;">`;
+      iconEl.innerHTML=`<img src="${s.img||s.doc}" style="width:100%;height:100%;object-fit:contain;border-radius:1vh;">`;
       document.getElementById("lt-title-en").textContent="";
       document.getElementById("lt-title-si").textContent="";
       document.getElementById("lt-sub-en").textContent="";
       document.getElementById("lt-sub-si").textContent="";
-      ltScheduleAdvance(9000);
+      ltScheduleAdvance(s.doc?20000:9000);
     } else {
       document.getElementById("lunchTakeover").classList.remove("lt-video");
       iconEl.classList.remove("lt-icon-img");
